@@ -282,6 +282,139 @@
         .calendar-btn:hover {
             transform: scale(1.15);
         }
+
+        /* ===== إدارة المواد الدراسية ===== */
+        .subjects-manager {
+            margin: 12px 0;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            padding: 6px 10px;
+            text-align: right;
+        }
+        .subjects-manager summary {
+            cursor: pointer;
+            font-weight: 800;
+            padding: 6px 0;
+        }
+        .subject-add-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin: 8px 0 4px;
+            flex-wrap: wrap;
+        }
+        .subject-add-row input, .subject-item input {
+            flex: 1;
+            min-width: 120px;
+            padding: 6px 8px;
+            border: 1.5px solid #94a3b8;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        #subjectMsg {
+            font-size: 12px;
+            font-weight: 700;
+            color: #b91c1c;
+            min-height: 16px;
+            margin: 2px 0 6px;
+        }
+        #subjectsList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .subject-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 4px;
+            border-bottom: 1px dashed #cbd5e1;
+            flex-wrap: wrap;
+        }
+        .subject-item .subject-name {
+            flex: 1;
+            font-weight: 700;
+            min-width: 100px;
+        }
+        .mini-btn {
+            border: 1px solid #94a3b8;
+            background: #f8fafc;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .mini-btn.danger { color: #b91c1c; border-color: #fca5a5; }
+        .mini-btn.ok { color: #15803d; border-color: #86efac; }
+
+        /* الزر العائم الذي يظهر على الخانة المحددة لاختيار المواد */
+        .cell-pick-btn {
+            position: absolute;
+            display: none;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 1px solid #64748b;
+            border-radius: 50%;
+            background: #fff;
+            font-size: 13px;
+            line-height: 22px;
+            text-align: center;
+            cursor: pointer;
+            z-index: 10000;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        /* نافذة اختيار المادة الأولى والثانية */
+        .subject-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 20000;
+            padding: 16px;
+        }
+        .subject-modal-overlay.open { display: flex; }
+        .subject-modal {
+            background: #fff;
+            width: 100%;
+            max-width: 340px;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: right;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+            direction: rtl;
+        }
+        .subject-modal h4 { margin: 0 0 12px; font-size: 16px; }
+        .subject-modal label {
+            display: block;
+            font-weight: 800;
+            font-size: 13px;
+            margin: 10px 0 4px;
+        }
+        .subject-modal select {
+            width: 100%;
+            padding: 8px;
+            border: 1.5px solid #94a3b8;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .subject-modal .modal-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .subject-modal .modal-actions .mini-btn { flex: 1; padding: 8px 6px; font-size: 13px; }
         /* منتقي التاريخ الفعلي: موجود ومرسوم فعلياً (opacity 0) حتى تعمل showPicker، لكنه غير مرئي وبلا مساحة تُذكر */
         .date-picker-hidden {
             position: absolute;
@@ -495,7 +628,7 @@
             #landscapeHint {
                 display: none !important;
             }
-            .calendar-btn, .date-picker-hidden {
+            .calendar-btn, .date-picker-hidden, .cell-pick-btn, .subject-modal-overlay {
                 display: none !important;
             }
             .info-input, .school-name-input, .number-input, .text-date-input {
@@ -667,6 +800,17 @@
         <label><input type="checkbox" class="grade-selector" value="grade5" checked> الصف الخامس</label>
         <label><input type="checkbox" class="grade-selector" value="grade6" checked> الصف السادس</label>
     </div>
+
+    <!-- إدارة المواد الدراسية: إضافة / تعديل / حذف -->
+    <details class="subjects-manager">
+        <summary>📚 المواد الدراسية (إضافة / تعديل / حذف)</summary>
+        <div class="subject-add-row">
+            <input type="text" id="newSubjectInput" placeholder="اكتبي اسم المادة هنا...">
+            <button type="button" class="btn" id="addSubjectBtn">➕ إضافة مادة</button>
+        </div>
+        <div id="subjectMsg"></div>
+        <ul id="subjectsList"></ul>
+    </details>
     
     <button class="btn" onclick="addNewRow()">➕ إضافة يوم جديد</button>
     <button class="btn btn-delete" onclick="deleteLastRow()">➖ حذف آخر صف</button>
@@ -734,6 +878,25 @@
         </div>
     </div>
 
+</div>
+
+<!-- زر عائم يظهر على الخانة المحددة لفتح نافذة اختيار المواد (يختفي عند الطباعة) -->
+<button type="button" class="cell-pick-btn" id="cellPickBtn" title="اختيار المادة الأولى والثانية">📚</button>
+
+<!-- نافذة اختيار المادة الأولى والمادة الثانية (اختيارية) -->
+<div class="subject-modal-overlay" id="subjectModalOverlay">
+    <div class="subject-modal">
+        <h4 id="subjectModalTitle">📚 اختيار المواد</h4>
+        <label for="subjectFirst">المادة الأولى</label>
+        <select id="subjectFirst"></select>
+        <label for="subjectSecond">المادة الثانية (اختياري)</label>
+        <select id="subjectSecond"></select>
+        <div class="modal-actions">
+            <button type="button" class="mini-btn ok" id="subjectApplyBtn">✔ تطبيق</button>
+            <button type="button" class="mini-btn danger" id="subjectClearBtn">🧹 مسح الخانة</button>
+            <button type="button" class="mini-btn" id="subjectCancelBtn">إلغاء</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -1208,6 +1371,7 @@
             currentPageBorderStyle: currentPageBorderStyle, // حفظ نمط حد الصفحة
             currentPrintOrientation: currentPrintOrientation, // حفظ اتجاه ورقة الطباعة
             currentFontSize: currentFontSize, // حفظ معامل حجم الخط
+            subjects: subjects, // حفظ قائمة المواد الدراسية
             tableRows: []
         };
 
@@ -1263,6 +1427,8 @@
             currentPrintOrientation = data.currentPrintOrientation || 'portrait';
             document.getElementById('printOrientationSelect').value = currentPrintOrientation;
             applyPrintOrientation(currentPrintOrientation);
+
+            subjects = Array.isArray(data.subjects) ? data.subjects : defaultSubjects.slice();
 
             currentFontSize = data.currentFontSize || '1';
             document.getElementById('fontSizeSelect').value = currentFontSize;
@@ -1344,8 +1510,267 @@
         }
     }
 
-    window.onload = loadSavedData;
+    // ======================================================
+    // إدارة المواد الدراسية + اختيار مادتين داخل خانات الجدول
+    // ======================================================
+    const defaultSubjects = ["اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "التربية الإسلامية", "الاجتماعيات", "الحاسوب", "التربية الفنية", "التربية الرياضية"];
+    let subjects = defaultSubjects.slice();
+    let editingSubjectIndex = -1;
+    let deletingSubjectIndex = -1;
+    let pickerCell = null;      // الخانة المحددة حالياً
+    let pickerButtonCell = null; // الخانة التي يظهر عليها الزر العائم
+
+    function showSubjectMsg(text) {
+        document.getElementById('subjectMsg').textContent = text || '';
+    }
+
+    function renderSubjects() {
+        const list = document.getElementById('subjectsList');
+        list.innerHTML = '';
+
+        if (subjects.length === 0) {
+            const empty = document.createElement('li');
+            empty.className = 'subject-item';
+            empty.textContent = 'لا توجد مواد بعد. أضيفي أول مادة من الحقل أعلاه.';
+            list.appendChild(empty);
+            return;
+        }
+
+        subjects.forEach((name, i) => {
+            const li = document.createElement('li');
+            li.className = 'subject-item';
+
+            const makeBtn = (label, cls, handler) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'mini-btn' + (cls ? ' ' + cls : '');
+                b.textContent = label;
+                b.addEventListener('click', handler);
+                return b;
+            };
+
+            if (editingSubjectIndex === i) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = name;
+                input.id = 'subjectEditInput';
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); saveSubjectEdit(i, input.value); }
+                    if (e.key === 'Escape') { editingSubjectIndex = -1; renderSubjects(); }
+                });
+                li.appendChild(input);
+                li.appendChild(makeBtn('✔ حفظ', 'ok', () => saveSubjectEdit(i, input.value)));
+                li.appendChild(makeBtn('✖ إلغاء', '', () => { editingSubjectIndex = -1; showSubjectMsg(''); renderSubjects(); }));
+            } else if (deletingSubjectIndex === i) {
+                const span = document.createElement('span');
+                span.className = 'subject-name';
+                span.textContent = 'حذف "' + name + '" ؟';
+                li.appendChild(span);
+                li.appendChild(makeBtn('✔ تأكيد الحذف', 'danger', () => deleteSubject(i)));
+                li.appendChild(makeBtn('✖ إلغاء', '', () => { deletingSubjectIndex = -1; renderSubjects(); }));
+            } else {
+                const span = document.createElement('span');
+                span.className = 'subject-name';
+                span.textContent = name;
+                li.appendChild(span);
+                li.appendChild(makeBtn('✏️ تعديل', '', () => {
+                    editingSubjectIndex = i; deletingSubjectIndex = -1; showSubjectMsg('');
+                    renderSubjects();
+                    const inp = document.getElementById('subjectEditInput');
+                    if (inp) { inp.focus(); inp.select(); }
+                }));
+                li.appendChild(makeBtn('🗑️ حذف', 'danger', () => {
+                    deletingSubjectIndex = i; editingSubjectIndex = -1; showSubjectMsg('');
+                    renderSubjects();
+                }));
+            }
+            list.appendChild(li);
+        });
+    }
+
+    function subjectExists(name, exceptIndex) {
+        const n = name.trim().toLowerCase();
+        return subjects.some((s, i) => i !== exceptIndex && s.trim().toLowerCase() === n);
+    }
+
+    function addSubject() {
+        const input = document.getElementById('newSubjectInput');
+        const name = input.value.trim();
+        if (!name) { showSubjectMsg('اكتبي اسم المادة أولاً.'); return; }
+        if (subjectExists(name, -1)) { showSubjectMsg('هذه المادة موجودة مسبقاً.'); return; }
+        subjects.push(name);
+        input.value = '';
+        showSubjectMsg('');
+        renderSubjects();
+        saveData();
+    }
+
+    // تعديل اسم مادة: يُحدَّث الاسم أيضاً في أي خانة استخدمته داخل الجدول
+    function saveSubjectEdit(index, newValue) {
+        const newName = newValue.trim();
+        const oldName = subjects[index];
+        if (!newName) { showSubjectMsg('لا يمكن ترك اسم المادة فارغاً.'); return; }
+        if (subjectExists(newName, index)) { showSubjectMsg('يوجد مادة أخرى بنفس الاسم.'); return; }
+
+        if (newName !== oldName) {
+            document.querySelectorAll('#tableBody td[contenteditable="true"]').forEach(td => {
+                const parts = td.innerText.split('+').map(p => p.trim());
+                if (parts.includes(oldName)) {
+                    td.innerText = parts.map(p => p === oldName ? newName : p).join(' + ');
+                }
+            });
+        }
+        subjects[index] = newName;
+        editingSubjectIndex = -1;
+        showSubjectMsg('');
+        renderSubjects();
+        saveData();
+        triggerSaveStatus();
+    }
+
+    // حذف مادة من القائمة (النصوص المكتوبة سابقاً في الجدول تبقى كما هي)
+    function deleteSubject(index) {
+        subjects.splice(index, 1);
+        deletingSubjectIndex = -1;
+        renderSubjects();
+        saveData();
+    }
+
+    document.getElementById('addSubjectBtn').addEventListener('click', addSubject);
+    document.getElementById('newSubjectInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addSubject(); }
+    });
+
+    // ---------- الزر العائم على الخانة المحددة ----------
+    function isSubjectCell(el) {
+        return el && el.tagName === 'TD' && el.getAttribute('contenteditable') === 'true' && el.closest('#tableBody');
+    }
+
+    // وضع عنصر في موضع محدد على الشاشة بغض النظر عن اتجاه الصفحة (RTL) أو إزاحة التمرير:
+    // نضعه أولاً ثم نقيس موضعه الفعلي ونصحّح الفرق
+    function calibratePlace(el, targetLeft, targetTop) {
+        el.style.left = targetLeft + 'px';
+        el.style.top = targetTop + 'px';
+        const r = el.getBoundingClientRect();
+        el.style.left = (targetLeft + (targetLeft - r.left)) + 'px';
+        el.style.top = (targetTop + (targetTop - r.top)) + 'px';
+    }
+
+    function positionPickButton(cell) {
+        const btn = document.getElementById('cellPickBtn');
+        const rect = cell.getBoundingClientRect();
+        btn.style.display = 'block';
+        calibratePlace(btn, rect.left + 2, rect.top + 2);
+        pickerButtonCell = cell;
+    }
+
+    function hidePickButton() {
+        document.getElementById('cellPickBtn').style.display = 'none';
+        pickerButtonCell = null;
+    }
+
+    document.addEventListener('focusin', (e) => {
+        const t = e.target;
+        if (isSubjectCell(t)) {
+            positionPickButton(t);
+        } else if (t.id !== 'cellPickBtn') {
+            hidePickButton();
+        }
+    });
+    window.addEventListener('resize', () => { if (pickerButtonCell) positionPickButton(pickerButtonCell); });
+
+    document.getElementById('tableBody').addEventListener('dblclick', (e) => {
+        const td = e.target.closest('td');
+        if (isSubjectCell(td)) openSubjectPicker(td);
+    });
+
+    // ---------- نافذة اختيار المادة الأولى والثانية ----------
+    function fillSubjectSelect(select, selectedValue, emptyLabel) {
+        select.innerHTML = '';
+        const empty = document.createElement('option');
+        empty.value = '';
+        empty.textContent = emptyLabel;
+        select.appendChild(empty);
+        subjects.forEach(s => {
+            const o = document.createElement('option');
+            o.value = s;
+            o.textContent = s;
+            select.appendChild(o);
+        });
+        select.value = subjects.includes(selectedValue) ? selectedValue : '';
+    }
+
+    function openSubjectPicker(cell) {
+        pickerCell = cell;
+        const parts = cell.innerText.split('+').map(p => p.trim()).filter(p => p && p !== '-');
+        const th = document.querySelectorAll('#headerRow th')[cell.cellIndex];
+        document.getElementById('subjectModalTitle').textContent = '📚 اختيار المواد' + (th ? ' - ' + th.textContent.trim() : '');
+        fillSubjectSelect(document.getElementById('subjectFirst'), parts[0] || '', '— بدون مادة —');
+        fillSubjectSelect(document.getElementById('subjectSecond'), parts[1] || '', '— بدون (اختياري) —');
+        document.getElementById('subjectModalOverlay').classList.add('open');
+        placeSubjectOverlay();
+    }
+
+    // تثبيت النافذة على المنطقة المرئية فعلياً من الشاشة (مهم عندما تكون الصفحة أعرض من شاشة الجوال)
+    function placeSubjectOverlay() {
+        const o = document.getElementById('subjectModalOverlay');
+        if (!o.classList.contains('open')) return;
+        const vv = window.visualViewport || { offsetLeft: 0, offsetTop: 0, width: document.documentElement.clientWidth, height: window.innerHeight };
+        o.style.inset = 'auto';
+        o.style.width = vv.width + 'px';
+        o.style.height = vv.height + 'px';
+        calibratePlace(o, vv.offsetLeft, vv.offsetTop);
+    }
+
+    function closeSubjectPicker() {
+        const o = document.getElementById('subjectModalOverlay');
+        o.classList.remove('open');
+        o.removeAttribute('style');
+        pickerCell = null;
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', placeSubjectOverlay);
+        window.visualViewport.addEventListener('scroll', placeSubjectOverlay);
+    }
+
+    function applySubjectPicker() {
+        if (!pickerCell) return;
+        const first = document.getElementById('subjectFirst').value;
+        const second = document.getElementById('subjectSecond').value;
+        const chosen = [first, second].filter(Boolean);
+        // إذا اختيرت المادتان بنفس الاسم تُكتب مرة واحدة
+        const unique = chosen.filter((v, i) => chosen.indexOf(v) === i);
+        pickerCell.innerText = unique.length ? unique.join(' + ') : '-';
+        triggerSaveStatus();
+        saveData();
+        closeSubjectPicker();
+    }
+
+    function clearSubjectCell() {
+        if (!pickerCell) return;
+        pickerCell.innerText = '-';
+        triggerSaveStatus();
+        saveData();
+        closeSubjectPicker();
+    }
+
+    document.getElementById('cellPickBtn').addEventListener('click', () => {
+        if (pickerButtonCell) openSubjectPicker(pickerButtonCell);
+    });
+    document.getElementById('subjectApplyBtn').addEventListener('click', applySubjectPicker);
+    document.getElementById('subjectClearBtn').addEventListener('click', clearSubjectCell);
+    document.getElementById('subjectCancelBtn').addEventListener('click', closeSubjectPicker);
+    document.getElementById('subjectModalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'subjectModalOverlay') closeSubjectPicker();
+    });
+
+    window.onload = function () {
+        loadSavedData();
+        renderSubjects();
+    };
 </script>
+
 
 </body>
 </html>
