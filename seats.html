@@ -69,7 +69,7 @@
         .hall-header-table td { border: none !important; padding: 4px; vertical-align: top; background: none !important; }
         
         /* ضبط الأحجام ونوع الخط للتروية الرئيسية */
-        .header-right { text-align: right; font-weight: 800; font-size: 15px; width: 35%; line-height: 1.6; }
+        .header-right { text-align: right !important; font-weight: 800; font-size: 15px; width: 35%; line-height: 1.6; }
         .header-center { text-align: center; font-weight: 900; font-size: 15px; width: 30%; line-height: 1.6; }
         .header-left { text-align: right; font-weight: 800; font-size: 15px; width: 35%; line-height: 1.6; }
 
@@ -125,6 +125,9 @@
         .grade-6 { color: #004085 !important; font-weight: 900; } 
         .grade-5 { color: #155724 !important; font-weight: 900; } 
         .grade-4 { color: #721c24 !important; font-weight: 900; } 
+        .grade-3 { color: #0c5460 !important; font-weight: 900; }
+        .grade-2 { color: #4a2c7a !important; font-weight: 900; }
+        .grade-1 { color: #856404 !important; font-weight: 900; }
         .grade-default { color: #4b6584 !important; font-weight: 900; }
 
         /* تعبئة ألوان المقاعد حسب الصف الدراسي (قابلة للتخصيص عبر القوائم المنسدلة) */
@@ -132,17 +135,26 @@
             --grade-color-6: #d6e9ff;
             --grade-color-5: #d4edda;
             --grade-color-4: #f8d7da;
+            --grade-color-3: #c3f0ec;
+            --grade-color-2: #e5d9f2;
+            --grade-color-1: #fff3cd;
             --grade-color-default: #e9ecef;
         }
         .grade-bg-6 { background-color: var(--grade-color-6) !important; }
         .grade-bg-5 { background-color: var(--grade-color-5) !important; }
         .grade-bg-4 { background-color: var(--grade-color-4) !important; }
+        .grade-bg-3 { background-color: var(--grade-color-3) !important; }
+        .grade-bg-2 { background-color: var(--grade-color-2) !important; }
+        .grade-bg-1 { background-color: var(--grade-color-1) !important; }
         .grade-bg-default { background-color: var(--grade-color-default) !important; }
 
         /* عند إلغاء تفعيل تلوين المقاعد: إعادة الخلفية للأبيض في كل مكان (شاشة وطباعة) */
         body.seat-colors-off .grade-bg-6,
         body.seat-colors-off .grade-bg-5,
         body.seat-colors-off .grade-bg-4,
+        body.seat-colors-off .grade-bg-3,
+        body.seat-colors-off .grade-bg-2,
+        body.seat-colors-off .grade-bg-1,
         body.seat-colors-off .grade-bg-default {
             background-color: #ffffff !important;
         }
@@ -162,9 +174,9 @@
 
         /* تنسيقات التذييل الرئيسي وضبط توقيع المدير في الوسط */
         .hall-footer { margin-top: 15px; display: flex; justify-content: space-between; align-items: flex-end; border-top: 3px solid #000; padding-top: 6px; }
-        .stats-boxes { display: flex; gap: 10px; font-family: 'Cairo', sans-serif; }
+        .stats-boxes { display: flex; flex-wrap: wrap; gap: 6px 10px; font-family: 'Cairo', sans-serif; }
         .stat-box { border: 2px solid #000; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #fff; }
-        .manager-sign { text-align: center; font-weight: 800; font-size: 14px; line-height: 1.6; min-width: 220px; }
+        .manager-sign { text-align: center; font-weight: 800; font-size: 14px; line-height: 1.6; min-width: 220px; flex-shrink: 0; }
 
         /* ترويسة وتيع القطاعات المنفصلة */
         .hall-header-table-sector { display: none; width: 100%; border-collapse: collapse; margin-bottom: 12px; }
@@ -379,7 +391,20 @@
         </div>
         
         <div>
-            <div class="form-group"> <label for="schoolName">اسم المدرسة (الإدارة):</label> <input type="text" id="schoolName" value="اسم المدرسة " oninput="autoSaveData()"> </div>
+            <div class="form-group"> <label for="schoolName">اسم المدرسة:</label> <input type="text" id="schoolName" value="اسم المدرسة " oninput="autoSaveData()"> </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                    <label for="schoolStage">المرحلة الدراسية:</label>
+                    <select id="schoolStage" onchange="onStageChange()">
+                        <option value="primary">ابتدائي</option>
+                        <option value="secondary">ثانوي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="gradeFilter">الصف:</label>
+                    <select id="gradeFilter" onchange="onGradeChange()"></select>
+                </div>
+            </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                 <div class="form-group">
                     <label for="examType">نوع الامتحان:</label>
@@ -394,7 +419,7 @@
                 </div>
             </div>
             <div class="form-group"> <label for="academicYear">العام الدراسي:</label> <input type="text" id="academicYear" value="2026 - 2027" oninput="autoSaveData()"> </div>
-            <div class="form-group"> <label for="schoolManager">مدير / مديرة المدرسة:</label> <input type="text" id="schoolManager" value="اسم مدير المدرسة " oninput="autoSaveData()"> </div>
+            <div class="form-group"> <label for="schoolManager">رئيس اللجنة الامتحانية:</label> <input type="text" id="schoolManager" value="اسم رئيس اللجنة الامتحانية" oninput="autoSaveData()"> </div>
         </div>
 
         <div style="grid-column: 1 / -1; border-top: 1px dashed #cbd5e1; padding-top: 14px; margin-top: 4px;">
@@ -412,6 +437,9 @@
                 <div class="form-group"><label for="color6">لون الصف السادس:</label><select id="color6" onchange="updateGradeColors()"></select></div>
                 <div class="form-group"><label for="color5">لون الصف الخامس:</label><select id="color5" onchange="updateGradeColors()"></select></div>
                 <div class="form-group"><label for="color4">لون الصف الرابع:</label><select id="color4" onchange="updateGradeColors()"></select></div>
+                <div class="form-group"><label for="color3">لون الصف الثالث:</label><select id="color3" onchange="updateGradeColors()"></select></div>
+                <div class="form-group"><label for="color2">لون الصف الثاني:</label><select id="color2" onchange="updateGradeColors()"></select></div>
+                <div class="form-group"><label for="color1">لون الصف الأول:</label><select id="color1" onchange="updateGradeColors()"></select></div>
                 <div class="form-group"><label for="colorDefault">لون الصفوف غير المحددة:</label><select id="colorDefault" onchange="updateGradeColors()"></select></div>
             </div>
         </div>
@@ -486,6 +514,9 @@
         populateColorSelect('color6', '#d6e9ff');
         populateColorSelect('color5', '#d4edda');
         populateColorSelect('color4', '#f8d7da');
+        populateColorSelect('color3', '#c3f0ec');
+        populateColorSelect('color2', '#e5d9f2');
+        populateColorSelect('color1', '#fff3cd');
         populateColorSelect('colorDefault', '#e9ecef');
     }
 
@@ -525,6 +556,9 @@
         document.documentElement.style.setProperty('--grade-color-6', document.getElementById('color6').value);
         document.documentElement.style.setProperty('--grade-color-5', document.getElementById('color5').value);
         document.documentElement.style.setProperty('--grade-color-4', document.getElementById('color4').value);
+        document.documentElement.style.setProperty('--grade-color-3', document.getElementById('color3').value);
+        document.documentElement.style.setProperty('--grade-color-2', document.getElementById('color2').value);
+        document.documentElement.style.setProperty('--grade-color-1', document.getElementById('color1').value);
         document.documentElement.style.setProperty('--grade-color-default', document.getElementById('colorDefault').value);
         autoSaveData();
     }
@@ -551,8 +585,13 @@
             color6: document.getElementById('color6').value,
             color5: document.getElementById('color5').value,
             color4: document.getElementById('color4').value,
+            color3: document.getElementById('color3').value,
+            color2: document.getElementById('color2').value,
+            color1: document.getElementById('color1').value,
             colorDefault: document.getElementById('colorDefault').value,
-            seatFont: document.getElementById('seatFont').value
+            seatFont: document.getElementById('seatFont').value,
+            schoolStage: document.getElementById('schoolStage').value,
+            gradeFilter: document.getElementById('gradeFilter').value
         };
         localStorage.setItem('examSystem_vFakhamaPrintSave', JSON.stringify(dataToSave));
     }
@@ -565,6 +604,7 @@
     window.onload = function() {
         initColorSelects();
         initFontSelect();
+        populateGradeOptions();
 
         const saved = localStorage.getItem('examSystem_vFakhamaPrintSave');
         if (saved) {
@@ -582,8 +622,13 @@
             if (data.color6) document.getElementById('color6').value = data.color6;
             if (data.color5) document.getElementById('color5').value = data.color5;
             if (data.color4) document.getElementById('color4').value = data.color4;
+            if (data.color3) document.getElementById('color3').value = data.color3;
+            if (data.color2) document.getElementById('color2').value = data.color2;
+            if (data.color1) document.getElementById('color1').value = data.color1;
             if (data.colorDefault) document.getElementById('colorDefault').value = data.colorDefault;
             if (data.seatFont) document.getElementById('seatFont').value = data.seatFont;
+            if (data.schoolStage) { document.getElementById('schoolStage').value = data.schoolStage; populateGradeOptions(); }
+            if (data.gradeFilter) document.getElementById('gradeFilter').value = data.gradeFilter;
             toggleInputLabel();
         }
 
@@ -641,12 +686,114 @@
         renderHalls();
     }
 
+    // ===== المراحل والصفوف والإحصاء =====
+    const gradeDefs = {
+        primary: [
+            { key: '4', label: 'الرابع' }, { key: '5', label: 'الخامس' }, { key: '6', label: 'السادس' }
+        ],
+        secondary: [
+            { key: '1', label: 'الأول' }, { key: '2', label: 'الثاني' }, { key: '3', label: 'الثالث' },
+            { key: '4s', label: 'الرابع العلمي' }, { key: '4l', label: 'الرابع الأدبي' },
+            { key: '5s', label: 'الخامس العلمي' }, { key: '5l', label: 'الخامس الأدبي' },
+            { key: '6s', label: 'السادس العلمي' }, { key: '6l', label: 'السادس الأدبي' },
+            { key: '4x', label: 'الرابع (بدون تحديد الفرع)' }, { key: '5x', label: 'الخامس (بدون تحديد الفرع)' }, { key: '6x', label: 'السادس (بدون تحديد الفرع)' }
+        ]
+    };
+
+    function getStage() { return document.getElementById('schoolStage').value; }
+
+    // withAl=true: الطلاب/التلاميذ ، false: طلاب/تلاميذ
+    function getPupilWord(withAl = true) {
+        const w = getStage() === 'secondary' ? 'طلاب' : 'تلاميذ';
+        return withAl ? 'ال' + w : w;
+    }
+
+    function populateGradeOptions() {
+        const sel = document.getElementById('gradeFilter');
+        sel.innerHTML = '';
+        let all = document.createElement('option');
+        all.value = 'all'; all.textContent = 'جميع الصفوف';
+        sel.appendChild(all);
+        gradeDefs[getStage()].filter(d => !d.key.endsWith('x')).forEach(d => {
+            let opt = document.createElement('option');
+            opt.value = d.key; opt.textContent = d.label;
+            sel.appendChild(opt);
+        });
+    }
+
+    function onStageChange() {
+        populateGradeOptions();
+        autoSaveData();
+        if (parsedData && parsedData.length > 0) renderHalls();
+    }
+
+    function onGradeChange() {
+        autoSaveData();
+        if (parsedData && parsedData.length > 0) renderHalls();
+    }
+
+    function normAr(t) {
+        return (t || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\u064B-\u0652]/g, '');
+    }
+
+    // رقم الصف (4 / 5 / 6) أو 0 إن لم يكن من الرابع إلى السادس
+    function getGradeNum(text) {
+        const t = normAr(text);
+        if (t.includes('سادس')) return 6;
+        if (t.includes('خامس')) return 5;
+        if (t.includes('رابع')) return 4;
+        return 0;
+    }
+
+    // مفتاح الإحصاء بحسب المرحلة المختارة
+    function getGradeKey(text) {
+        if (!text) return null;
+        const t = normAr(text);
+        const n = getGradeNum(text);
+        if (getStage() === 'primary') return n ? String(n) : null;
+        if (n) {
+            if (t.includes('علم') || t.includes('احيائي') || t.includes('تطبيقي')) return n + 's';
+            if (t.includes('ادب')) return n + 'l';
+            return n + 'x';
+        }
+        if (t.includes('ثالث')) return '3';
+        if (t.includes('ثاني')) return '2';
+        if (t.includes('اول')) return '1';
+        return null;
+    }
+
+    function countGrade(gradeText, statsObj) {
+        const k = getGradeKey(gradeText);
+        if (k) statsObj[k] = (statsObj[k] || 0) + 1;
+    }
+
+    function buildStatsHTML(stats) {
+        const stage = getStage();
+        const sel = document.getElementById('gradeFilter').value;
+        let defs = gradeDefs[stage];
+        if (sel !== 'all') defs = defs.filter(d => d.key === sel);
+        else if (stage === 'secondary') defs = defs.filter(d => stats[d.key] > 0);
+        return defs.map(d => {
+            const n = parseInt(d.key);
+            const cls = (n >= 1 && n <= 6) ? 'grade-' + n : 'grade-default';
+            return `<div class="stat-box">${getPupilWord(false)} الصف ${d.label}: <span class="${cls}">${toArabicDigits(stats[d.key] || 0)}</span></div>`;
+        }).join('');
+    }
+
+    // الأول/الثاني/الثالث (تُعتمد في المرحلة الثانوية فقط)
+    function getLowerGradeNum(text) {
+        const t = normAr(text);
+        if (t.includes('ثالث')) return 3;
+        if (t.includes('ثاني')) return 2;
+        if (t.includes('اول')) return 1;
+        return 0;
+    }
+
     function getGradeClass(gradeText) {
         if (!gradeText) return 'grade-default';
-        if (gradeText.includes("سادس") || gradeText.includes("السادس")) return 'grade-6';
-        if (gradeText.includes("خامس") || gradeText.includes("الخامس")) return 'grade-5';
-        if (gradeText.includes("رابع") || gradeText.includes("الرابع")) return 'grade-4';
-        return 'grade-default';
+        let n = getGradeNum(gradeText);
+        if (!n && getStage() === 'secondary') n = getLowerGradeNum(gradeText);
+        return n ? 'grade-' + n : 'grade-default';
     }
 
     function renderHalls() {
@@ -676,14 +823,14 @@
             headerTable.className = 'hall-header-table';
             headerTable.innerHTML = `
                 <tr>
-                    <td class="header-right">${schoolName}</td>
+                    <td class="header-right">إدارة<br>${schoolName}</td>
                     <td class="header-center">${examType}<br>${examTurn}<br>العام الدراسي: ${academicYear}</td>
-                    <td class="header-left">خارطة جلوس التلاميذ<br>العام الدراسي: ${academicYear}<br>القاعة رقم (${arabicHallNum})</td>
+                    <td class="header-left">خارطة جلوس ${getPupilWord()}<br>العام الدراسي: ${academicYear}<br>القاعة رقم (${arabicHallNum})</td>
                 </tr>
             `;
             hallCard.appendChild(headerTable);
             
-            let hallStats = { fourth: 0, fifth: 0, sixth: 0 };
+            let hallStats = {};
 
             for (let s = 1; s <= 2; s++) {
                 let currentSectorNum = sectorCounter;
@@ -705,9 +852,9 @@
                 sectorBlock.innerHTML = `
                     <table class="hall-header-table-sector">
                         <tr>
-                            <td class="header-right">${schoolName}</td>
+                            <td class="header-right">إدارة<br>${schoolName}</td>
                             <td class="header-center">${examType}<br>${examTurn}<br>العام الدراسي: ${academicYear}</td>
-                            <td class="header-left">خارطة جلوس التلاميذ<br>القطاع رقم (${arabicSectorNum})</td>
+                            <td class="header-left">خارطة جلوس ${getPupilWord()}<br>القطاع رقم (${arabicSectorNum})</td>
                         </tr>
                     </table>
                 `;
@@ -729,7 +876,7 @@
                 grid.className = 'seats-grid';
                 grid.style.gridTemplateColumns = `repeat(${columnsCount}, 1fr)`;
                 
-                let sectorStats = { fourth: 0, fifth: 0, sixth: 0 };
+                let sectorStats = {};
 
                 config.layout.forEach(seat => {
                     if (seat.isEmpty) {
@@ -756,12 +903,8 @@
                 let sectorFooter = document.createElement('div');
                 sectorFooter.className = 'hall-footer-sector';
                 sectorFooter.innerHTML = `
-                    <div class="stats-boxes">
-                        <div class="stat-box">تلاميذ الصف الرابع: <span class="grade-4">${toArabicDigits(sectorStats.fourth)}</span></div>
-                        <div class="stat-box">تلاميذ الصف الخامس: <span class="grade-5">${toArabicDigits(sectorStats.fifth)}</span></div>
-                        <div class="stat-box">تلاميذ الصف السادس: <span class="grade-6">${toArabicDigits(sectorStats.sixth)}</span></div>
-                    </div>
-                    <div class="manager-sign">مدير / مديرة المدرسة<br><br><span><b>${schoolManager}</b></span></div>
+                    <div class="stats-boxes">${buildStatsHTML(sectorStats)}</div>
+                    <div class="manager-sign"><span><b>${schoolManager}</b></span><br>رئيس اللجنة الامتحانية</div>
                 `;
         sectorBlock.appendChild(sectorFooter);
               hallCard.appendChild(sectorBlock);
@@ -771,12 +914,8 @@
             let footerDiv = document.createElement('div');
             footerDiv.className = 'hall-footer';
             footerDiv.innerHTML = `
-                <div class="stats-boxes">
-                    <div class="stat-box">تلاميذ الصف الرابع: <span class="grade-4">${toArabicDigits(hallStats.fourth)}</span></div>
-                    <div class="stat-box">تلاميذ الصف الخامس: <span class="grade-5">${toArabicDigits(hallStats.fifth)}</span></div>
-                    <div class="stat-box">تلاميذ الصف السادس: <span class="grade-6">${toArabicDigits(hallStats.sixth)}</span></div>
-                </div>
-                <div class="manager-sign">مدير / مديرة المدرسة<br><br><span><b>${schoolManager}</b></span></div>
+                <div class="stats-boxes">${buildStatsHTML(hallStats)}</div>
+                <div class="manager-sign"><span><b>${schoolManager}</b></span><br>رئيس اللجنة الامتحانية</div>
             `;
             hallCard.appendChild(footerDiv);
             outputArea.appendChild(hallCard);
@@ -814,13 +953,6 @@
         }
     }
 
-    function countGrade(gradeText, statsObj) {
-        if (!gradeText) return;
-        if (gradeText.includes("رابع") || gradeText.includes("الرابع")) statsObj.fourth++;
-        else if (gradeText.includes("خامس") || gradeText.includes("الخامس")) statsObj.fifth++;
-        else if (gradeText.includes("سادس") || gradeText.includes("السادس")) statsObj.sixth++;
-    }
-    
     function createSeatElement(rawNum, item, mode) {
         let box = document.createElement('div');
         box.className = 'seat-box';
