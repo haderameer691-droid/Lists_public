@@ -567,6 +567,22 @@
         <span>واجهة إدخال وإدارة القوائم الامتحانية</span>
     </h2>
 
+    <!-- البيانات الرئيسية المشتركة بين جميع القوائم -->
+    <div style="background:#fff8e1; border:1px solid #ffc107; border-radius:6px; padding:12px 14px; margin-bottom:20px;">
+        <h3 style="margin:0 0 4px 0; font-size:16px;">⚙️ البيانات الرئيسية (تُطبّق على جميع القوائم)</h3>
+        <p style="font-size:12px; color:#666; margin:0 0 10px 0;">تُدخل هنا مرة واحدة وتظهر تلقائيًا في كل القوائم، المحفوظة منها والجديدة. أي تعديل عليها يسري على الجميع.</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+            <div class="form-group"><label>اسم المدرسة</label>
+                <input type="text" id="schoolName" placeholder="أدخل اسم المدرسة" oninput="onGlobalSettingChange()"></div>
+            <div class="form-group"><label>العام الدراسي</label>
+                <input type="text" id="academicYear" placeholder="مثال: 2025 - 2026" oninput="onGlobalSettingChange()"></div>
+            <div class="form-group"><label>مدير المدرسة</label>
+                <input type="text" id="principalName" placeholder="اسم مدير المدرسة" oninput="onGlobalSettingChange()"></div>
+            <div class="form-group"><label>رئيس اللجنة الامتحانية</label>
+                <input type="text" id="examCommHead" placeholder="اسم رئيس اللجنة الامتحانية" oninput="onGlobalSettingChange()"></div>
+        </div>
+    </div>
+
     <!-- قسم القوائم المحفوظة -->
     <div class="saved-lists-section">
         <div class="saved-lists-header">
@@ -590,6 +606,7 @@
         <div class="multi-print-bar" style="display:flex; justify-content:space-between; align-items:center;">
             <div style="display:flex; gap:8px;">
                 <button class="btn-sm btn-load" onclick="printSelectedLists()">🖨️ طباعة القوائم المحددة (<span id="selectedCountLabel">0</span>)</button>
+                <button class="btn-sm btn-copy" onclick="importBankToSelectedLists()" title="يستورد أسماء كل صف وشعبة من بنك الأسماء إلى القوائم المحددة دفعة واحدة">📥 استيراد أسماء البنك للقوائم المحددة</button>
                 <button class="btn-sm btn-dark" onclick="resetGroupOrder()" title="إعادة ترتيب الصفوف تلقائيًا: الأول ثم الثاني ثم الثالث...">↕️ ترتيب الصفوف تلقائيًا</button>
             </div>
             <label style="font-size:13px; display:flex; align-items:center; gap:5px;">
@@ -599,6 +616,21 @@
         <div id="savedListsAccordion">
             <p style="text-align: center; color: #777;">لا توجد قوائم محفوظة حتى الآن.</p>
         </div>
+    </div>
+
+    <!-- سلة المحذوفات -->
+    <div class="saved-lists-section">
+        <details id="trashDetails">
+            <summary style="cursor:pointer; font-weight:bold; font-size:16px;">🗑️ سلة المحذوفات (<span id="trashCountLabel">0</span>)</summary>
+            <p style="font-size:12px; color:#666; margin:8px 0;">القوائم المحذوفة تبقى هنا حتى تسترجعها أو تحذفها نهائيًا.</p>
+            <div style="margin-bottom:8px;">
+                <button class="btn-sm btn-del" onclick="emptyTrash()">إفراغ السلة نهائيًا</button>
+            </div>
+            <table class="saved-table">
+                <thead><tr><th>اسم القائمة</th><th>الصف والشعبة</th><th>تاريخ الحذف</th><th style="width:200px;">الإجراءات</th></tr></thead>
+                <tbody id="trashTbody"></tbody>
+            </table>
+        </details>
     </div>
 
     <!-- حفظ قائمة جديدة -->
@@ -615,10 +647,6 @@
                 <option value="grades" selected>قائمة درجات</option>
                 <option value="unified">قائمة موحدة</option>
             </select>
-        </div>
-        <div class="form-group">
-            <label>اسم المدرسة</label>
-            <input type="text" id="schoolName" placeholder="أدخل اسم المدرسة" oninput="generateTable(false)">
         </div>
         <div class="form-group">
             <label>نوع الامتحان</label>
@@ -644,10 +672,6 @@
             </select>
         </div>
         <div class="form-group">
-            <label>العام الدراسي</label>
-            <input type="text" id="academicYear" placeholder="مثال: 2025 - 2026" oninput="generateTable(false)">
-        </div>
-        <div class="form-group">
             <label>الصف والشعبة</label>
             <input type="text" id="gradeClass" placeholder="مثال: الأول ( أ )" oninput="generateTable(false)" onchange="checkNameBankSuggestion()">
         </div>
@@ -668,14 +692,6 @@
         <div class="form-group" id="teacherFormGroup">
             <label>معلم المادة</label>
             <input type="text" id="teacherName" placeholder="اسم المعلم" oninput="generateTable(false)">
-        </div>
-        <div class="form-group" id="principalFormGroup">
-            <label>مدير المدرسة</label>
-            <input type="text" id="principalName" placeholder="اسم مدير المدرسة" oninput="generateTable(false)">
-        </div>
-        <div class="form-group" id="examCommFormGroup" style="display: none;">
-            <label>رئيس اللجنة الامتحانية</label>
-            <input type="text" id="examCommHead" placeholder="اسم رئيس اللجنة الامتحانية" oninput="generateTable(false)">
         </div>
 
         <div class="form-group">
@@ -878,23 +894,17 @@
         const pastedTextarea = document.getElementById('pastedNames');
         const subjectGroup = document.getElementById('subjectFormGroup');
         const teacherGroup = document.getElementById('teacherFormGroup');
-        const principalGroup = document.getElementById('principalFormGroup');
-        const examCommGroup = document.getElementById('examCommFormGroup');
 
         if (cat === 'unified') {
             pastedLabel.innerText = 'استيراد الأسماء والقيد (نسخ ولصق من Excel / Word)';
             pastedTextarea.placeholder = 'يمكنك نسخ عمود الأسماء فقط، أو نسخ عمودين (رقم القيد ثم الاسم) ولصقها هنا مباشرة...';
             subjectGroup.style.display = 'none';
             teacherGroup.style.display = 'none';
-            principalGroup.style.display = 'none';
-            examCommGroup.style.display = 'flex';
         } else {
             pastedLabel.innerText = 'استيراد أسماء التلاميذ (نسخ ولصق من Excel / Word)';
             pastedTextarea.placeholder = 'انسخ قائمة الأسماء من إكسل ولصقها هنا مباشرة...';
             subjectGroup.style.display = 'flex';
             teacherGroup.style.display = 'flex';
-            principalGroup.style.display = 'flex';
-            examCommGroup.style.display = 'none';
         }
         generateTable(true);
     }
@@ -1053,8 +1063,8 @@
         if (isUnified) {
             footerContainer.innerHTML = `
                 <div class="footer-left">
-                    رئيس اللجنة الامتحانية<br>
-                    <span>${document.getElementById('examCommHead').value}</span>
+                    <span>${document.getElementById('examCommHead').value}</span><br>
+                    رئيس اللجنة الامتحانية
                 </div>
             `;
         } else {
@@ -1884,17 +1894,13 @@
     function applyItemToForm(item, titleOverride) {
         document.getElementById('listCategory').value = item.listCategory || 'grades';
         document.getElementById('listTitleToSave').value = (titleOverride !== undefined) ? titleOverride : (item.title || '');
-        document.getElementById('schoolName').value = item.schoolName || '';
         document.getElementById('examType').value = item.examType || 'نصف السنة';
         document.getElementById('examRound').value = item.examRound || 'الأول';
-        document.getElementById('academicYear').value = item.academicYear || '';
         document.getElementById('gradeClass').value = item.gradeClass || '';
         document.getElementById('subject').value = item.subject || '';
         document.getElementById('examDate').value = item.examDate || '';
         document.getElementById('studentCount').value = item.studentCount || 15;
         document.getElementById('teacherName').value = item.teacherName || '';
-        document.getElementById('principalName').value = item.principalName || '';
-        document.getElementById('examCommHead').value = item.examCommHead || '';
         document.getElementById('headerColorSelect').value = item.headerColorSelect || '#f0f0f0';
         document.getElementById('borderStyleSelect').value = item.borderStyleSelect || 'solid-normal';
         document.getElementById('fontFamilySelect').value = item.fontFamilySelect || "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
@@ -1953,6 +1959,71 @@
         setTimeout(() => {
             window.print();
         }, 300);
+    }
+
+    function importBankToSelectedLists() {
+        const ids = Array.from(selectedListIds);
+        if (ids.length === 0) {
+            alert('الرجاء تحديد قائمة واحدة على الأقل من مربعات الاختيار.');
+            return;
+        }
+        const allLists = getSavedListsFromStorage();
+        const bank = getNameBank();
+
+        const matched = [];
+        const missing = [];
+        ids.forEach(id => {
+            const item = allLists[id];
+            if (!item) return;
+            const key = normalizeClassKey(item.gradeClass);
+            if (bank[key]) matched.push({ id, item, entry: bank[key] });
+            else missing.push(item.title || key || id);
+        });
+
+        if (matched.length === 0) {
+            alert('لا يوجد بنك أسماء مطابق (حسب الصف والشعبة) لأي من القوائم المحددة.');
+            return;
+        }
+
+        const willReplace = matched.filter(m => (m.item.pastedNames || '').trim() !== '' && (m.item.pastedNames || '').trim() !== m.entry.text.trim()).length;
+        let msg = `سيتم استيراد الأسماء إلى ${matched.length} قائمة.`;
+        if (willReplace > 0) msg += `\nملاحظة: ${willReplace} منها تحتوي أسماء مختلفة وسيتم استبدالها (الدرجات المدخلة تبقى كما هي حسب تسلسل الصف).`;
+        if (missing.length > 0) msg += `\nقوائم بلا بنك مطابق وسيتم تجاهلها: ${missing.length}`;
+        msg += '\nهل تريد المتابعة؟';
+        if (!confirm(msg)) return;
+
+        matched.forEach(({ id, item, entry }) => {
+            const isUnified = item.listCategory === 'unified';
+            const parsed = [];
+            entry.text.split('\n').forEach(line => {
+                const cleaned = line.trim();
+                if (!cleaned) return;
+                const parts = cleaned.split('\t').map(p => p.trim()).filter(p => p !== '');
+                if (isUnified) {
+                    if (parts.length >= 2) parsed.push({ record: parts[0], name: parts.slice(1).join(' ') });
+                    else parsed.push({ record: '', name: cleaned });
+                } else {
+                    if (parts.length >= 2) parsed.push({ record: '', name: parts.slice(1).join(' ') });
+                    else parsed.push({ record: '', name: cleaned });
+                }
+            });
+
+            const nameIdx = isUnified ? 1 : 0;
+            const oldGrades = item.tableGrades || [];
+            item.tableGrades = parsed.map((p, i) => {
+                const row = (oldGrades[i] || []).slice();
+                while (row.length <= nameIdx) row.push('');
+                if (isUnified) row[0] = convertToArabicNumbers(p.record);
+                row[nameIdx] = p.name;
+                return row;
+            });
+            item.pastedNames = entry.text;
+            allLists[id] = item;
+        });
+
+        localStorage.setItem('allExamLists', JSON.stringify(allLists));
+        renderSavedListsTable();
+        alert(`✓ تم استيراد الأسماء إلى ${matched.length} قائمة.` + (missing.length ? `\nلم يُعثر على بنك مطابق لـ ${missing.length} قائمة.` : ''));
     }
 
     function printSelectedLists() {
@@ -2018,17 +2089,120 @@
         };
     }
 
+    // ============ سلة المحذوفات ============
+    function getTrash() {
+        const data = localStorage.getItem('deletedExamLists');
+        return data ? JSON.parse(data) : {};
+    }
+
+    function saveTrash(t) {
+        localStorage.setItem('deletedExamLists', JSON.stringify(t));
+    }
+
     function deleteListById(id) {
-        if (confirm("هل أنت تأكد من رغبتك في حذف هذه القائمة نهائياً؟")) {
-            const allLists = getSavedListsFromStorage();
-            delete allLists[id];
-            localStorage.setItem('allExamLists', JSON.stringify(allLists));
-            if (currentLoadedListId === id) {
-                createNewBlankList();
-            } else {
-                renderSavedListsTable();
-            }
+        if (!confirm("سيتم نقل هذه القائمة إلى سلة المحذوفات ويمكنك استرجاعها لاحقًا. هل تريد المتابعة؟")) return;
+        const allLists = getSavedListsFromStorage();
+        const item = allLists[id];
+        if (item) {
+            const trash = getTrash();
+            item.deletedDate = new Date().toLocaleDateString('ar-IQ') + ' ' + new Date().toLocaleTimeString('ar-IQ', {hour: '2-digit', minute:'2-digit'});
+            trash[id] = item;
+            saveTrash(trash);
         }
+        delete allLists[id];
+        localStorage.setItem('allExamLists', JSON.stringify(allLists));
+        selectedListIds.delete(id);
+        if (currentLoadedListId === id) {
+            createNewBlankList();
+        }
+        renderSavedListsTable();
+        renderTrash();
+        updateSelectedCountLabel();
+    }
+
+    function renderTrash() {
+        const trash = getTrash();
+        const ids = Object.keys(trash).reverse();
+        document.getElementById('trashCountLabel').innerText = convertToArabicNumbers(ids.length);
+        const tbody = document.getElementById('trashTbody');
+        if (ids.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#777;">سلة المحذوفات فارغة.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        ids.forEach(id => {
+            const it = trash[id];
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${it.title || ''}</td>
+                <td>${it.gradeClass || ''}</td>
+                <td>${it.deletedDate || ''}</td>
+                <td><div class="action-btns">
+                    <button class="btn-sm btn-load" onclick="restoreListById('${id}')">استرجاع</button>
+                    <button class="btn-sm btn-del" onclick="purgeListById('${id}')">حذف نهائي</button>
+                </div></td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function restoreListById(id) {
+        const trash = getTrash();
+        const item = trash[id];
+        if (!item) return;
+        delete item.deletedDate;
+        const allLists = getSavedListsFromStorage();
+        allLists[id] = item;
+        localStorage.setItem('allExamLists', JSON.stringify(allLists));
+        delete trash[id];
+        saveTrash(trash);
+        renderSavedListsTable();
+        renderTrash();
+    }
+
+    function purgeListById(id) {
+        if (!confirm('سيتم حذف القائمة نهائيًا ولا يمكن استرجاعها. هل أنت متأكد؟')) return;
+        const trash = getTrash();
+        delete trash[id];
+        saveTrash(trash);
+        renderTrash();
+    }
+
+    function emptyTrash() {
+        const n = Object.keys(getTrash()).length;
+        if (n === 0) return;
+        if (!confirm(`سيتم حذف ${n} قائمة نهائيًا ولا يمكن استرجاعها. هل أنت متأكد؟`)) return;
+        saveTrash({});
+        renderTrash();
+    }
+
+    // ============ البيانات الرئيسية المشتركة ============
+    const GLOBAL_FIELDS = ['schoolName', 'academicYear', 'principalName', 'examCommHead'];
+
+    function saveGlobalSettings() {
+        const g = {};
+        GLOBAL_FIELDS.forEach(f => g[f] = document.getElementById(f).value);
+        localStorage.setItem('globalSettings', JSON.stringify(g));
+    }
+
+    function onGlobalSettingChange() {
+        saveGlobalSettings();
+        generateTable(false);
+    }
+
+    function loadGlobalSettings() {
+        let g = null;
+        try { g = JSON.parse(localStorage.getItem('globalSettings') || 'null'); } catch (e) {}
+        if (!g) {
+            // أول تشغيل: نأخذ القيم من أحدث قائمة محفوظة تحتويها
+            g = {};
+            const lists = Object.values(getSavedListsFromStorage()).reverse();
+            GLOBAL_FIELDS.forEach(f => {
+                const found = lists.find(l => l[f] && String(l[f]).trim() !== '');
+                g[f] = found ? found[f] : '';
+            });
+            localStorage.setItem('globalSettings', JSON.stringify(g));
+        }
+        GLOBAL_FIELDS.forEach(f => document.getElementById(f).value = g[f] || '');
     }
 
     /* ===== الدالة المسؤولة عن تفريغ وتصفير كافة البيانات والتقسيمات والحقول ===== */
@@ -2037,15 +2211,11 @@
         
         // 1. تفريغ جميع الحقول والمدخلات
         document.getElementById('listTitleToSave').value = '';
-        document.getElementById('schoolName').value = '';
-        document.getElementById('academicYear').value = '';
         document.getElementById('gradeClass').value = '';
         document.getElementById('subject').value = '';
         document.getElementById('examDate').value = '';
         document.getElementById('studentCount').value = 15;
         document.getElementById('teacherName').value = '';
-        document.getElementById('principalName').value = '';
-        document.getElementById('examCommHead').value = '';
         document.getElementById('pastedNames').value = '';
         document.getElementById('fontFamilySelect').value = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
         document.getElementById('numberLangSelect').value = 'ar';
@@ -2113,7 +2283,9 @@
 
     // عند فتح الصفحة لأول مرة، يتم استدعاء createNewBlankList() للبدء بصفحة فارغة تماماً
     window.onload = function() {
+        loadGlobalSettings();
         createNewBlankList();
+        renderTrash();
         renderSavedListsTable();
         renderNameBankTable();
     };
